@@ -175,6 +175,12 @@ backup_and_link() {
 backup_and_link "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
 backup_and_link "$DOTFILES_DIR/config/tmux" "$HOME/.config/tmux"
 backup_and_link "$DOTFILES_DIR/tmux.conf" "$HOME/.tmux.conf"
+backup_and_link "$DOTFILES_DIR/config/lazygit" "$HOME/.config/lazygit"
+backup_and_link "$DOTFILES_DIR/config/lazydocker" "$HOME/.config/lazydocker"
+backup_and_link "$DOTFILES_DIR/config/btop" "$HOME/.config/btop"
+if [ -f "$DOTFILES_DIR/shell/.zshrc" ]; then
+    backup_and_link "$DOTFILES_DIR/shell/.zshrc" "$HOME/.zshrc"
+fi
 
 # 11. Sincronizar plugins de LazyVim en Neovim
 info "Instalando plugins de Neovim en segundo plano..."

@@ -11,7 +11,7 @@ Configurado para ser ultraligero, altamente estético y sin bloatware (cero serv
 En cualquier instalación limpia de **Debian**, **Ubuntu**, **Kali Linux** o máquina virtual:
 
 ```bash
-git clone https://github.com/TU_USUARIO/dotfiles.git ~/.dotfiles
+git clone git@github.com:mopy1/dotfiles-tui.git ~/.dotfiles
 cd ~/.dotfiles
 ./install.sh
 ```
@@ -20,7 +20,7 @@ El script se encarga de:
 1. Instalar dependencias esenciales (`git`, `curl`, `build-essential`, `ripgrep`, `fd-find`, `fzf`, `tmux`).
 2. Instalar **JetBrains Mono Nerd Font** para que los iconos de terminal se vean perfectos.
 3. Instalar **Neovim v0.10+** y herramientas TUI (`lazygit`, `vi-sql`, `leaf`, `lazydocker`).
-4. Enlazar tus configuraciones a `~/.config/nvim`, `~/.config/tmux` y `~/.tmux.conf`.
+4. Enlazar tus configuraciones a `~/.config/nvim`, `~/.config/tmux`, `~/.tmux.conf`, `lazygit`, `lazydocker` y `btop`.
 5. Descargar automáticamente todos los plugins de LazyVim.
 
 ---
@@ -32,13 +32,22 @@ dotfiles/
 ├── install.sh             # Script instalador maestro y autónomo
 ├── tmux.conf              # Configuración de Tmux (~/.tmux.conf)
 ├── bin/                   # Scripts auxiliares para terminal y popups
-│   ├── tmux-nota-rapida   # Popup flotante con Neovim (detección dinámica WSL/VM)
+│   ├── tmux-nota-rapida   # Popup flotante con Neovim en /mnt/c/Users/lmc/Documents/vault/quick/
 │   ├── tmux-scratch-terminal # Terminal flotante persistente
-│   └── toggle-theme       # Alternador de tema claro/oscuro
+│   ├── toggle-theme       # Alternador de tema claro/oscuro
+│   └── theme              # Selector/alternador de tema Tmux + Neovim
+├── shell/                 # Configuración de Zsh y Git
+│   ├── .zshrc             # Oh-My-Zsh, plugins, PATH (Flutter/Android/Go/uv) y aliases
+│   └── .gitconfig         # Identidad Git
+├── windows/               # Configuraciones complementarias del host Windows
+│   └── powertoys-keyboard-default.json # Remapeo Alt Derecho + HJKL y CapsLock -> Ctrl
 └── config/
     ├── nvim/              # Configuración completa de LazyVim
-    │   └── lua/plugins/   # Plugins personalizados (Markdown, Sqmeow/SQL, Obsidian, etc.)
-    └── tmux/              # Temas para Tmux (dark, light, transparent)
+    │   └── lua/plugins/   # Plugins personalizados (Markdown, Sqmeow/SQL, Vault, etc.)
+    ├── tmux/              # Temas para Tmux (dark, light, transparent)
+    ├── lazygit/           # Configuración de Lazygit
+    ├── lazydocker/        # Configuración de Lazydocker
+    └── btop/              # Configuración y temas de Btop
 ```
 
 ---
@@ -46,7 +55,7 @@ dotfiles/
 ## ⌨️ Atajos de Teclado Principales
 
 ### 🪟 Tmux (Prefix: `Ctrl + b`)
-* `Prefix + n` ➔ **Nota Rápida:** Abre un popup flotante persistente con Neovim listo en tu bóveda de Obsidian (`~/Obsidian` en VM o en Windows si es WSL).
+* `Prefix + n` ➔ **Nota Rápida:** Abre un popup flotante persistente con Neovim listo en tu vault (`/mnt/c/Users/lmc/Documents/vault/quick/nota-rapida.md`).
 * `Prefix + t` ➔ **Terminal Flotante:** Terminal scratchpad persistente sobre el directorio actual.
 * `Prefix + T` ➔ **Alternar Tema:** Cambia entre tema oscuro y tema claro en caliente.
 

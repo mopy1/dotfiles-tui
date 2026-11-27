@@ -1,17 +1,10 @@
 #!/usr/bin/env bash
 SESSION="nota-rapida"
-
-# Detectar ruta de Obsidian (WSL vs Linux nativo/VM)
-if [ -d "/mnt/c/Users/lmc/Documents/Obsidian" ]; then
-    VAULT="/mnt/c/Users/lmc/Documents/Obsidian"
-else
-    VAULT="$HOME/Obsidian"
-fi
-
-NOTE="$VAULT/nota-rapida.md"
+VAULT="/mnt/c/Users/lmc/Documents/vault"
+NOTE="$VAULT/quick/nota-rapida.md"
 
 # Asegurar que el directorio del vault y el archivo existan
-mkdir -p "$VAULT"
+mkdir -p "$VAULT/quick"
 touch "$NOTE"
 
 # Si la sesión no existe, la creamos en segundo plano con nvim listo

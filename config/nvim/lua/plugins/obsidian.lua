@@ -1,7 +1,3 @@
-local vault_path = vim.fn.isdirectory("/mnt/c/Users/lmc/Documents/Obsidian") == 1
-    and "/mnt/c/Users/lmc/Documents/Obsidian"
-    or vim.fn.expand("~/Obsidian")
-
 return {
   "epwalsh/obsidian.nvim",
   version = "*",
@@ -14,7 +10,7 @@ return {
     workspaces = {
       {
         name = "main",
-        path = vault_path,
+        path = "/mnt/c/Users/lmc/Documents/vault",
       },
     },
     completion = {
