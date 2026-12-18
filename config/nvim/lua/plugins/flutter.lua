@@ -1,5 +1,4 @@
 return {
-  -- Plugin principal para desarrollo de Flutter en Neovim
   {
     "nvim-flutter/flutter-tools.nvim",
     lazy = true,
@@ -65,15 +64,11 @@ return {
       { "<leader>Fu", "<cmd>FlutterPubUpgrade<cr>", desc = "Flutter Pub Upgrade" },
     },
   },
-
-  -- Previsualización inline de iconos Material
   {
     "sidlatau/flutter-icons.nvim",
     ft = "dart",
     opts = {},
   },
-
-  -- Resaltado de sintaxis con Treesitter
   {
     "nvim-treesitter/nvim-treesitter",
     opts = function(_, opts)
@@ -82,8 +77,6 @@ return {
       end
     end,
   },
-
-  -- Formateador de código con conform (dart_format al guardar)
   {
     "stevearc/conform.nvim",
     opts = {

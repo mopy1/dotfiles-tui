@@ -1,5 +1,5 @@
 return {
-  -- 1. Desactivar markdownlint / lsp diagnostics molestos para markdown
+  -- 1. Desactivar markdownlint / autocompletado emergente / IA en Markdown
   {
     "mfussenegger/nvim-lint",
     optional = true,
@@ -9,16 +9,6 @@ return {
       },
     },
   },
-  {
-    "neovim/nvim-lspconfig",
-    opts = {
-      diagnostics = {
-        -- Ocultar diagnósticos en archivos markdown
-      },
-    },
-  },
-
-  -- Desactivar autocompletado emergente (blink.cmp) en archivos Markdown
   {
     "saghen/blink.cmp",
     optional = true,
@@ -35,8 +25,6 @@ return {
       },
     },
   },
-
-  -- Desactivar sugerencias de IA (Supermaven) en archivos Markdown
   {
     "supermaven-inc/supermaven-nvim",
     optional = true,
@@ -47,7 +35,7 @@ return {
     end,
   },
 
-  -- 2. Renderizado visual enriquecido para Markdown
+  -- 2. Renderizado visual enriquecido para Markdown (adaptado a temas claros y oscuros de Omarchy)
   {
     "MeanderingProgrammer/render-markdown.nvim",
     enabled = true,
@@ -73,7 +61,7 @@ return {
         checked = { icon = "󰄲 " },
       },
       pipe_table = {
-        preset = "none", -- Tablas cuadradas clásicas
+        preset = "none",
         style = "full",
       },
     },
@@ -82,6 +70,10 @@ return {
       {
         "<leader>ml",
         function()
+          if vim.fn.executable("leaf") == 0 then
+            Snacks.notify.warn("leaf no está instalado todavía")
+            return
+          end
           local file = vim.fn.expand("%:p")
           if file == "" or vim.bo.filetype ~= "markdown" then
             Snacks.notify.warn("Abre o guarda un archivo Markdown primero")
@@ -104,20 +96,27 @@ return {
       require("render-markdown").setup(opts)
 
       local set_headings = function()
-        local headings = {
-          { fg = "#7aa2f7", bg = "#24293b" }, -- H1: Azul
-          { fg = "#e0af68", bg = "#2e2a2d" }, -- H2: Ámbar / Naranja
-          { fg = "#9ece6a", bg = "#272d2d" }, -- H3: Verde
-          { fg = "#1abc9c", bg = "#1a2b32" }, -- H4: Teal / Cyan
-          { fg = "#bb9af7", bg = "#2a283b" }, -- H5: Púrpura suave
-          { fg = "#9d7cd8", bg = "#272538" }, -- H6: Violeta
-        }
+        local headings = vim.o.background == "light"
+            and {
+              { fg = "#1d4ed8", bg = "NONE" },
+              { fg = "#b45309", bg = "NONE" },
+              { fg = "#15803d", bg = "NONE" },
+              { fg = "#0f766e", bg = "NONE" },
+              { fg = "#6d28d9", bg = "NONE" },
+              { fg = "#7e22ce", bg = "NONE" },
+            }
+          or {
+            { fg = "#7aa2f7", bg = "#24293b" },
+            { fg = "#e0af68", bg = "#2e2a2d" },
+            { fg = "#9ece6a", bg = "#272d2d" },
+            { fg = "#1abc9c", bg = "#1a2b32" },
+            { fg = "#bb9af7", bg = "#2a283b" },
+            { fg = "#9d7cd8", bg = "#272538" },
+          }
+
         for i, h in ipairs(headings) do
-          -- Icono y barra de fondo
           vim.api.nvim_set_hl(0, "RenderMarkdownH" .. i, { fg = h.fg, bold = true })
           vim.api.nvim_set_hl(0, "RenderMarkdownH" .. i .. "Bg", { bg = h.bg })
-
-          -- Texto del encabezado (Treesitter y markdown estándar)
           vim.api.nvim_set_hl(0, "@markup.heading." .. i, { fg = h.fg, bold = true })
           vim.api.nvim_set_hl(0, "@markup.heading." .. i .. ".markdown", { fg = h.fg, bold = true })
           vim.api.nvim_set_hl(0, "markdownH" .. i, { fg = h.fg, bold = true })
@@ -132,18 +131,8 @@ return {
     end,
   },
 
-
-
-  -- 3. Previsualización en vivo en el navegador (compatible con WSL2 para abrir el navegador de Windows)
+  -- 3. Previsualización en vivo en el navegador
   {
     "iamcco/markdown-preview.nvim",
-    init = function()
-      if vim.fn.has("wsl") == 1 then
-        vim.g.mkdp_browserfunc = "v:lua.open_browser_wsl"
-        _G.open_browser_wsl = function(url)
-          vim.fn.jobstart({ "cmd.exe", "/c", "start", "", url }, { detach = true })
-        end
-      end
-    end,
   },
 }

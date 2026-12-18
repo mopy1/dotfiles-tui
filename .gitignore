@@ -1,9 +1,19 @@
-# Ignorar archivos temporales y caches
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
 *.swp
 *.swo
 *~
-.DS_Store
 *.bak
 *.bak.*
-lazy-lock.json.bak
-config/nvim/lazy-lock.json.bak
+
+# Never commit credentials, secrets, or machine-specific state
+*credentials*.json
+*secret*
+*.key
+*.pem
+.env
+.env.*
+wallhaven.json
+cloud-device-id
+cloud-usage.json

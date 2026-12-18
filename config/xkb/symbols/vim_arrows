@@ -1,0 +1,22 @@
+// Right Alt acts as Level 3 shift, mapping h/j/k/l to Left/Down/Up/Right.
+partial alphanumeric_keys modifier_keys
+xkb_symbols "ralt_hjkl" {
+    include "level3(ralt_switch)"
+
+    key <AC06> {
+        type[Group1] = "VIM_ARROWS",
+        symbols[Group1] = [ h, H, Left ]
+    };
+    key <AC07> {
+        type[Group1] = "VIM_ARROWS",
+        symbols[Group1] = [ j, J, Down ]
+    };
+    key <AC08> {
+        type[Group1] = "VIM_ARROWS",
+        symbols[Group1] = [ k, K, Up ]
+    };
+    key <AC09> {
+        type[Group1] = "VIM_ARROWS",
+        symbols[Group1] = [ l, L, Right ]
+    };
+};

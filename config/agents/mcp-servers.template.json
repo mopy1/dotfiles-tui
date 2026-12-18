@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "vault-brain": {
+      "command": "__HOME__/Projects/vault-brain/.venv/bin/python",
+      "args": [
+        "__HOME__/Projects/vault-brain/mcp_server.py"
+      ],
+      "env": {
+        "VAULT_DIR": "__HOME__/Documents/zen-vault",
+        "FASTEMBED_CACHE_PATH": "__HOME__/.cache/fastembed"
+      }
+    },
+    "context7": {
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "shadcn": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "shadcn@latest",
+        "mcp"
+      ]
+    },
+    "spartan-ui": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@spartan-ng/mcp"
+      ]
+    },
+    "better-icons": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "better-icons"
+      ]
+    },
+    "design-systems": {
+      "url": "https://design-systems-mcp.southleft.com/mcp"
+    }
+  }
+}

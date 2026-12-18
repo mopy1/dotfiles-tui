@@ -1,0 +1,38 @@
+<!-- Your instructions for every coding agent. Omarchy links this file into each agent harness (Claude Code, Codex, Pi, OpenCode, Antigravity, and the rest), so what you write here applies to all of them. -->
+
+# 🧠 Reglas de Entorno y Segundo Cerebro
+
+## ⚡ Cómo Chambear — Uso Obligatorio de MCPs y Ahorro de Tokens
+- **PROHIBIDO explorar el Vault a ciegas:** NUNCA hagas `ls`, `find`, `grep` ni abras notas completas con `read_file` para investigar, buscar contenido o "ver ejemplos" en `__HOME__/Documents/zen-vault`. Eso quema tokens innecesariamente.
+- **USA SIEMPRE el MCP `vault-brain` primero:** Para cualquier consulta o investigación en el vault, llama a `vault-brain` → `search_vault(query, filter_area?, filter_path?, filter_tag?, limit)` (o `vault_stats` para ver estado). Solo abre un archivo con `read_file` si vas a **editarlo** (y si es largo, lee únicamente el rango de líneas necesario).
+- **MCPs disponibles (priorizarlos siempre antes de buscar a mano):**
+  - `vault-brain`: investigar y buscar en `__HOME__/Documents/zen-vault` (`search_vault`, `vault_stats`).
+  - `context7`: documentación actualizada de librerías/frameworks (`resolve-library-id`, `query-docs`).
+  - `shadcn`, `spartan-ui`, `better-icons`, `design-systems`: componentes UI, iconos y sistemas de diseño.
+- **Si falla un MCP, PARAR y avisar:** Si un MCP no responde, da error o no está disponible, **detenerse de inmediato y avisar al usuario**. NO intentar arreglar/reconstruir el MCP ni caer automáticamente a búsquedas manuales o fallback CLI gastando tokens. Solo continuar sin el MCP si el usuario da permiso explícito (ej. "seguí nomás sin el MCP").
+- **Ahorro de tokens:** Cero lecturas exploratorias innecesarias; ir directo a la acción con el mínimo contexto necesario.
+
+## 🖥️ Hardware y Preferencias de Entorno
+- **Hardware:** <COMPLETAR_CON_HARDWARE_DE_ESTA_PC (CPU, GPU, RAM, disco, monitores)>
+- **Sistema Operativo:** **Omarchy Linux** (Arch Linux + **Hyprland** Wayland + Quickshell) nativo en `__HOME__`.
+- **Teclado y Dictado:** Teclado US ANSI con XKB personalizado (`~/.config/xkb/`, `ctrl:nocaps,shift:both_capslock_cancel,custom:ralt_vim_arrows,custom:ralt_spanish`): Caps Lock como Ctrl, `Alt Derecho + HJKL` como flechas Vim y `Alt Derecho + n/a/e/i/o/u/?/!` para español (`ñ á é í ó ú ¿ ¡`). Dictado con **Superwhisper** (`Ctrl Derecho` push-to-talk). En Hyprland (`~/.config/hypr/bindings.lua`): `SUPER + SHIFT + O` abre ZenNotes, `ALT + SHIFT + HJKL` enfoca ventanas y `ALT + SHIFT + 1..0` cambia workspaces.
+- **Desarrollo Móvil:** Pruebas en celular vía **ADB** (USB directo en Linux o ADB Inalámbrico `adb connect <ip>:<puerto>`).
+- **Docker:** Gestionado con `lazydocker` (`lzd`) y funciones `dockon` / `dockoff` / `dockstatus` en `~/.bashrc`. NUNCA usar `restart: always` ni `restart: unless-stopped` en compose locales (usar `restart: "no"`). Nombrado obligatorio: `<proyecto>_<parte>`.
+- **Suite TUI y Apps:** Terminal `kitty` (frosted glass blur + cursor trail, respaldo en `foot`), `nvim` (LazyVim), `tmux` (con `nota` popup rápido), `lazygit` (`lg`), `lazydocker` (`lzd`), `btop`, `yazi`, `uv`, `zennotes`.
+- **Setup Completo:** Documentado en `03_Personal/Entorno_y_Setup.md`.
+
+## 📚 Segundo Cerebro (ZenNotes + Vault Brain SQLite Híbrido)
+- **Ruta del Vault:** `__HOME__/Documents/zen-vault` (`$VAULT_PATH`)
+- **Motor Local (`vault-brain` v2):** `__HOME__/Projects/vault-brain` (SQLite WAL + FTS5 BM25 + FastEmbed ONNX, sin Docker).
+- **Consultas Híbridas (OBLIGATORIO):** Usar siempre el MCP `vault-brain` (`search_vault`) antes de tocar cualquier archivo del vault. Si falla o no está disponible, **parar y avisar** (solo usar fallback CLI `__HOME__/Projects/vault-brain/.venv/bin/python __HOME__/Projects/vault-brain/sync_vault.py --search "<consulta>" --limit 4` si el usuario autoriza seguir sin MCP).
+- **Sincronización:** Tras crear o editar notas en el vault, ejecutar `vault-sync` (`__HOME__/Projects/vault-brain/.venv/bin/python __HOME__/Projects/vault-brain/sync_vault.py --sync`).
+- **Guía del Vault y Notas Rápidas:** Ver `00_Sistema/Guia_IA_Vault.md` (skill `zen-vault`).
+- **Troubleshooting:** Documentado en `03_Personal/Troubleshooting.md`.
+- **Entrenamiento Sysadmin & DevOps:** Referencia en `02_Conocimiento/Linux_DevOps/Bash/` (`basicos.md`, `procesos.md`, `diagnostico.md`, `redes.md`). Skill `mentor-labs-linux` actúa como mentor socrático.
+- **Estudio Teórico Universitario:** Skill `tutor-estudio-teoria` guía sesiones por bloques y refactoriza apuntes preservando la voz del usuario.
+- **Diagramas UML en Enterprise Architect:** Skill `enterprise-architect` genera scripts ES5 puro en `.js` + `.txt`.
+- **Arquitecturas Base Reutilizables:** `02_Conocimiento/Arquitecturas/` (`Angular_Modular.md`, `React_Feature_Based.md`, `SpringBoot_Monolito_Modular.md`, `Protocolo_Desarrollo_Agentes.md`).
+
+## 🤖 Automatizaciones y Estándares de Trabajo
+- **Registro de errores complejos:** Documentar en `03_Personal/Troubleshooting.md` (Error, Causa, Solución) y sincronizar `vault-brain`.
+- **Features/Proyectos nuevos:** Seguir `02_Conocimiento/Arquitecturas/Protocolo_Desarrollo_Agentes.md`: orquestar subagentes especializados (Arquitecto, Backend, Frontend, QA), modelado DB-first KISS, componentes granulares (<120 líneas), estructura monorepo con `AGENTS.md` en 3 niveles, contratos `Endpoints.md` y diseño personalizado con `shadcn`/`spartan` y las skills de diseño instaladas.

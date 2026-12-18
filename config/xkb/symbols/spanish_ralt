@@ -1,0 +1,46 @@
+// Right Alt (Level 3) Spanish characters on a US ANSI layout without dead keys.
+// Keeps programming symbols and Right Alt + h/j/k/l Vim arrows untouched.
+partial alphanumeric_keys modifier_keys
+xkb_symbols "ralt_es" {
+    include "level3(ralt_switch)"
+
+    // ñ / Ñ
+    key <AB06> {
+        type[Group1] = "FOUR_LEVEL_ALPHABETIC",
+        symbols[Group1] = [ n, N, ntilde, Ntilde ]
+    };
+
+    // á / é / í / ó / ú (with Shift for uppercase)
+    key <AC01> {
+        type[Group1] = "FOUR_LEVEL_ALPHABETIC",
+        symbols[Group1] = [ a, A, aacute, Aacute ]
+    };
+    key <AD03> {
+        type[Group1] = "FOUR_LEVEL_ALPHABETIC",
+        symbols[Group1] = [ e, E, eacute, Eacute ]
+    };
+    key <AD08> {
+        type[Group1] = "FOUR_LEVEL_ALPHABETIC",
+        symbols[Group1] = [ i, I, iacute, Iacute ]
+    };
+    key <AD09> {
+        type[Group1] = "FOUR_LEVEL_ALPHABETIC",
+        symbols[Group1] = [ o, O, oacute, Oacute ]
+    };
+    key <AD07> {
+        type[Group1] = "FOUR_LEVEL_ALPHABETIC",
+        symbols[Group1] = [ u, U, uacute, Uacute ]
+    };
+
+    // ¿ on Right Alt + / or Right Alt + ?
+    key <AB10> {
+        type[Group1] = "FOUR_LEVEL",
+        symbols[Group1] = [ slash, question, questiondown, questiondown ]
+    };
+
+    // ¡ on Right Alt + 1 or Right Alt + !
+    key <AE01> {
+        type[Group1] = "FOUR_LEVEL",
+        symbols[Group1] = [ 1, exclam, exclamdown, exclamdown ]
+    };
+};

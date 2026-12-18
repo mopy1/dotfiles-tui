@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+
+GLOBAL_DIR="$HOME/.config/omarchy/backgrounds/_global"
+BG_ROOT="$HOME/.config/omarchy/backgrounds"
+
+mkdir -p "$GLOBAL_DIR"
+
+sync_theme() {
+  local slug="$1"
+  [[ -n "$slug" && "$slug" != "_global" ]] || return 0
+  local target_dir="$BG_ROOT/$slug"
+  mkdir -p "$target_dir"
+
+  # Remove broken symlinks left behind if a file was deleted from _global
+  while IFS= read -r -d '' link; do
+    if [[ ! -e "$link" ]]; then
+      rm -f "$link"
+    fi
+  done < <(find "$target_dir" -maxdepth 1 -type l -print0 2>/dev/null)
+
+  # Symlink every media file from _global into this theme's user backgrounds dir
+  while IFS= read -r -d '' file; do
+    local base
+    base=$(basename "$file")
+    if [[ ! -e "$target_dir/$base" && ! -L "$target_dir/$base" ]]; then
+      ln -s "$file" "$target_dir/$base"
+    fi
+  done < <(
+    find "$GLOBAL_DIR" -maxdepth 1 -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
+         -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
+      -print0 2>/dev/null
+  )
+}
+
+if [[ $# -gt 0 && -n "$1" ]]; then
+  sync_theme "$1"
+else
+  for dir in /usr/share/omarchy/themes/* "$HOME/.config/omarchy/themes/"*; do
+    [[ -d "$dir" ]] || continue
+    sync_theme "$(basename "$dir")"
+  done
+fi
+
+if command -v omarchy-theme-bg-cache >/dev/null 2>&1; then
+  omarchy-theme-bg-cache </dev/null >/dev/null 2>&1 &
+fi

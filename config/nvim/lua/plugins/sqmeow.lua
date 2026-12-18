@@ -20,7 +20,6 @@ return {
   config = function(_, opts)
     require("sqmeow").setup(opts)
 
-    -- Auto-vincular cualquier archivo .sql del proyecto para ejecutar con <CR> y <leader>E
     vim.api.nvim_create_autocmd("FileType", {
       pattern = { "sql" },
       callback = function(ev)

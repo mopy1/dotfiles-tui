@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Omarchy theme-set hook: sync active Omarchy palette into ZenNotes custom theme."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+CURRENT_THEME_DIR = Path.home() / ".local/state/omarchy/current/theme"
+ZENNOTES_CONFIG_DIR = Path.home() / ".config/zennotes"
+ZENNOTES_THEME_DIR = ZENNOTES_CONFIG_DIR / "themes/omarchy"
+ZENNOTES_CONFIG_FILE = ZENNOTES_CONFIG_DIR / "config.toml"
+HEX_RE = re.compile(r"^#([0-9a-fA-F]{6})$")
+
+
+def parse_hex(value: str, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
+    match = HEX_RE.match((value or "").strip())
+    if not match:
+        return fallback
+    h = match.group(1)
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def mix(c1: tuple[int, int, int], c2: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    t = max(0.0, min(1.0, t))
+    return (
+        int(round(c1[0] * (1.0 - t) + c2[0] * t)),
+        int(round(c1[1] * (1.0 - t) + c2[1] * t)),
+        int(round(c1[2] * (1.0 - t) + c2[2] * t)),
+    )
+
+
+def avg_diff(c1: tuple[int, int, int], c2: tuple[int, int, int]) -> float:
+    return (abs(c1[0] - c2[0]) + abs(c1[1] - c2[1]) + abs(c1[2] - c2[2])) / 3.0
+
+
+def fmt_rgb(c: tuple[int, int, int]) -> str:
+    return f"{c[0]} {c[1]} {c[2]}"
+
+
+def fmt_hex(c: tuple[int, int, int]) -> str:
+    return f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
+
+
+def load_omarchy_colors(colors_file: Path) -> dict[str, str]:
+    proc = subprocess.run(
+        ["omarchy-theme-color", "--file", str(colors_file), "--all"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    colors: dict[str, str] = {}
+    for line in proc.stdout.splitlines():
+        if "\t" in line:
+            key, val = line.split("\t", 1)
+            colors[key.strip()] = val.strip()
+    return colors
+
+
+def atomic_write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        os.chmod(tmp_name, 0o644)
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def build_theme_css(colors: dict[str, str], theme_label: str) -> tuple[str, str, str]:
+    mode = "light" if colors.get("mode", "dark").lower() == "light" else "dark"
+
+    bg = parse_hex(colors.get("background", ""), (26, 27, 38) if mode == "dark" else (239, 241, 245))
+    fg = parse_hex(colors.get("foreground", ""), (169, 177, 214) if mode == "dark" else (76, 79, 105))
+    bright_fg = parse_hex(colors.get("bright_foreground", ""), fg)
+    dark_bg = parse_hex(colors.get("dark_background", ""), bg)
+    lighter_bg = parse_hex(colors.get("lighter_background", ""), bg)
+    accent = parse_hex(colors.get("accent", ""), (122, 162, 247) if mode == "dark" else (30, 102, 245))
+
+    red = parse_hex(colors.get("red", ""), (247, 118, 142))
+    green = parse_hex(colors.get("green", ""), (158, 206, 106))
+    yellow = parse_hex(colors.get("yellow", ""), (224, 175, 104))
+    blue = parse_hex(colors.get("blue", ""), (122, 162, 247))
+    purple = parse_hex(colors.get("magenta", colors.get("purple", "")), (173, 142, 230))
+    aqua = parse_hex(colors.get("cyan", ""), (68, 157, 171))
+
+    # Sidebar surface: use Omarchy dark_background when distinct, otherwise derive gently.
+    if avg_diff(bg, dark_bg) >= 4:
+        bg_softer = dark_bg
+    elif mode == "dark":
+        bg_softer = mix(bg, (0, 0, 0), 0.25)
+    else:
+        bg_softer = mix(bg, fg, 0.04)
+
+    # Panel ramp: anchor on lighter_background when it is a subtle elevation step;
+    # fall back to a clean mix toward foreground for extreme themes (e.g. white, last-horizon).
+    if 8 <= avg_diff(bg, lighter_bg) <= 45:
+        bg_1 = lighter_bg
+    else:
+        bg_1 = mix(bg, fg, 0.07)
+    bg_2 = mix(bg_1, fg, 0.06)
+    bg_3 = mix(bg_1, fg, 0.13)
+    bg_4 = mix(bg_1, fg, 0.24)
+
+    # Text & grey ramp.
+    fg_0 = bright_fg if mode == "dark" else fg
+    fg_1 = fg
+    fg_2 = mix(fg, bg, 0.15)
+    grey_2 = mix(fg, bg, 0.25)
+    grey_1 = mix(fg, bg, 0.42)
+    grey_0 = mix(fg, bg, 0.56)
+    grey_dim = mix(fg, bg, 0.70)
+
+    # Accent variants.
+    accent_soft = mix(accent, fg_0, 0.22)
+    accent_muted = mix(accent, bg, 0.35)
+
+    # Shadow & glass alpha per polarity.
+    if mode == "dark":
+        shadow = (0, 0, 0)
+        glass = ("0.58", "0.46", "0.32", "0.22")
+    else:
+        shadow = mix(fg, bg, 0.20)
+        glass = ("0.62", "0.5", "0.35", "0.25")
+
+    tokens = "\n".join(
+        [
+            f"  color-scheme: {mode};",
+            f"  --z-bg: {fmt_rgb(bg)};",
+            f"  --z-bg-softer: {fmt_rgb(bg_softer)};",
+            f"  --z-bg-1: {fmt_rgb(bg_1)};",
+            f"  --z-bg-2: {fmt_rgb(bg_2)};",
+            f"  --z-bg-3: {fmt_rgb(bg_3)};",
+            f"  --z-bg-4: {fmt_rgb(bg_4)};",
+            f"  --z-fg: {fmt_rgb(fg_0)};",
+            f"  --z-fg-1: {fmt_rgb(fg_1)};",
+            f"  --z-fg-2: {fmt_rgb(fg_2)};",
+            f"  --z-grey-2: {fmt_rgb(grey_2)};",
+            f"  --z-grey-1: {fmt_rgb(grey_1)};",
+            f"  --z-grey-0: {fmt_rgb(grey_0)};",
+            f"  --z-grey-dim: {fmt_rgb(grey_dim)};",
+            f"  --z-accent: {fmt_rgb(accent)};",
+            f"  --z-accent-soft: {fmt_rgb(accent_soft)};",
+            f"  --z-accent-muted: {fmt_rgb(accent_muted)};",
+            f"  --z-red: {fmt_rgb(red)};",
+            f"  --z-green: {fmt_rgb(green)};",
+            f"  --z-yellow: {fmt_rgb(yellow)};",
+            f"  --z-blue: {fmt_rgb(blue)};",
+            f"  --z-purple: {fmt_rgb(purple)};",
+            f"  --z-aqua: {fmt_rgb(aqua)};",
+            f"  --z-shadow: {fmt_rgb(shadow)};",
+            f"  --z-glass-a1: {glass[0]};",
+            f"  --z-glass-a2: {glass[1]};",
+            f"  --z-glass-a3: {glass[2]};",
+            f"  --z-glass-a4: {glass[3]};",
+        ]
+    )
+
+    css = (
+        f"/* Auto-generated by Omarchy theme-set hook ({theme_label}) */\n"
+        f":root,\n"
+        f':root[data-theme-mode="light"],\n'
+        f':root[data-theme-mode="dark"] {{\n'
+        f"{tokens}\n"
+        f"}}\n"
+    )
+    return css, mode, fmt_hex(accent)
+
+
+def sync_zennotes_mode(mode: str) -> None:
+    if not ZENNOTES_CONFIG_FILE.is_file():
+        return
+
+    text = ZENNOTES_CONFIG_FILE.read_text(encoding="utf-8")
+    # Only sync theme_mode automatically when the user has the Omarchy theme active.
+    if not re.search(r'(?m)^theme_id\s*=\s*"custom-omarchy"', text):
+        return
+
+    new_text, count = re.subn(
+        r'(?m)^(theme_mode\s*=\s*)"(?:light|dark|auto)"',
+        rf'\1"{mode}"',
+        text,
+        count=1,
+    )
+    if count and new_text != text:
+        atomic_write(ZENNOTES_CONFIG_FILE, new_text)
+
+
+def main() -> int:
+    if not ZENNOTES_CONFIG_DIR.is_dir():
+        return 0
+
+    colors_file = Path(os.environ.get("OMARCHY_COLORS_FILE", str(CURRENT_THEME_DIR / "colors.toml")))
+    if not colors_file.is_file():
+        return 0
+
+    theme_slug = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else ""
+    if not theme_slug:
+        try:
+            theme_slug = subprocess.check_output(["omarchy-theme-current"], text=True).strip()
+        except Exception:
+            theme_slug = "current"
+
+    colors = load_omarchy_colors(colors_file)
+    css, mode, accent_hex = build_theme_css(colors, theme_slug)
+
+    manifest = {
+        "name": "Omarchy",
+        "author": "Omarchy",
+        "version": "1.0.0",
+        "description": f"Synced automatically with your active Omarchy theme ({theme_slug}).",
+        "modes": "both",
+        "preview": {
+            "light": accent_hex,
+            "dark": accent_hex,
+        },
+    }
+
+    atomic_write(ZENNOTES_THEME_DIR / "manifest.json", json.dumps(manifest, indent=2) + "\n")
+    atomic_write(ZENNOTES_THEME_DIR / "theme.css", css)
+    sync_zennotes_mode(mode)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

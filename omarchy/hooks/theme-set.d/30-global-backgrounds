@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "$HOME/.local/bin/omarchy-sync-global-backgrounds" "${1:-}"

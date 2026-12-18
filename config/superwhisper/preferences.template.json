@@ -1,0 +1,18 @@
+{
+  "autoVocabCaptureEnabled": false,
+  "cancelRecordingShortcut": "Escape",
+  "language": "es",
+  "launchAtLogin": true,
+  "linux": {
+    "asrBackend": "auto",
+    "cleanupGpuLayers": 99,
+    "mousePushToTalkShortcut": "",
+    "vocabularyBackend": "auto"
+  },
+  "p2t": false,
+  "pushToTalkShortcut": "",
+  "toggleRecordingShortcut": "Ctrl+Alt+Space",
+  "tone": "balanced",
+  "useDefaultAudioDevice": true,
+  "useDefaultInputDevice": true
+}

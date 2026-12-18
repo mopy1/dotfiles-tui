@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 SESSION="nota-rapida"
-VAULT="/mnt/c/Users/lmc/Documents/vault"
+VAULT="${VAULT_PATH:-$HOME/Documents/zen-vault}"
 NOTE="$VAULT/quick/nota-rapida.md"
 
 # Asegurar que el directorio del vault y el archivo existan

@@ -1,0 +1,28 @@
+// Key type for Vim-style arrows on Level 3 (Right Alt).
+// Preserves Shift on Level 3 so Right Alt + Shift + h/j/k/l selects text
+// (Shift + Arrow), while Control and Left Alt pass through naturally.
+partial xkb_types "ralt_hjkl" {
+    virtual_modifiers LevelThree;
+
+    type "VIM_ARROWS" {
+        modifiers = Shift + Lock + LevelThree;
+
+        map[None]                  = Level1;
+        map[Shift]                 = Level2;
+        map[Lock]                  = Level2;
+        map[Shift+Lock]            = Level1;
+
+        map[LevelThree]            = Level3;
+        map[Shift+LevelThree]      = Level3;
+        map[Lock+LevelThree]       = Level3;
+        map[Shift+Lock+LevelThree] = Level3;
+
+        preserve[Shift+LevelThree]      = Shift;
+        preserve[Lock+LevelThree]       = Lock;
+        preserve[Shift+Lock+LevelThree] = Shift + Lock;
+
+        level_name[Level1] = "Base";
+        level_name[Level2] = "Shift";
+        level_name[Level3] = "Arrow";
+    };
+};

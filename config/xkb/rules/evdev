@@ -1,0 +1,10 @@
+// User XKB rules extending system and Omarchy rules.
+! include %S/evdev
+
+! option = symbols
+  omarchy:shift_caps_compose = +omarchy(shift_caps_compose)
+  custom:ralt_vim_arrows     = +vim_arrows(ralt_hjkl)
+  custom:ralt_spanish        = +spanish_ralt(ralt_es)
+
+! option = types
+  custom:ralt_vim_arrows     = +vim_arrows(ralt_hjkl)

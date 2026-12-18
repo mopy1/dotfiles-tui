@@ -14,17 +14,13 @@ return {
     { "<leader>gg", "<cmd>LazyGit<cr>", desc = "LazyGit" },
   },
   config = function()
-    -- Personalización de la posición y altura de la ventana flotante de LazyGit
     local lazygit_window = require("lazygit.window")
 
     lazygit_window.open_floating_window = function()
       local scaling = vim.g.lazygit_floating_window_scaling_factor or 0.98
       local width = math.ceil(vim.o.columns * scaling)
       local col = math.ceil((vim.o.columns - width) / 2)
-
-      -- Fila inicial: 0 (pegada arriba del todo en el tope de la pantalla)
       local row = 0
-      -- Altura ajustada para no tapar la barra inferior de estado (Lualine) ni la línea de comandos
       local height = math.max(10, vim.o.lines - row - 4)
 
       local opts = {
@@ -54,7 +50,6 @@ return {
       vim.wo[win].winhl = "FloatBorder:LazyGitBorder,NormalFloat:LazyGitFloat"
       vim.wo[win].winblend = vim.g.lazygit_floating_window_winblend or 0
 
-      -- Reajustar automáticamente si se redimensiona la terminal
       vim.api.nvim_create_autocmd("VimResized", {
         callback = function()
           vim.defer_fn(function()
